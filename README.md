@@ -6,7 +6,7 @@ Open a fresh Chrome session with every launch on macOS or Windows. Tabs in one s
 
 ## 直接下载 / Download
 
-[Mac · Apple Silicon DMG](https://github.com/zyshopify/independent-chrome/releases/latest/download/IndependentChrome-Mac-arm64.dmg) · [Windows x64 Setup](https://github.com/zyshopify/independent-chrome/releases/latest/download/IndependentChrome-Windows-x64-Setup.exe) · [校验值 / SHA256](https://github.com/zyshopify/independent-chrome/releases/latest/download/SHA256.txt)
+[Mac · Apple Silicon DMG](https://github.com/ZY-OpenSource/independent-chrome/releases/latest/download/IndependentChrome-Mac-arm64.dmg) · [Windows x64 Setup](https://github.com/ZY-OpenSource/independent-chrome/releases/latest/download/IndependentChrome-Windows-x64-Setup.exe) · [校验值 / SHA256](https://github.com/ZY-OpenSource/independent-chrome/releases/latest/download/SHA256.txt)
 
 请先安装 Google Chrome。Mac 打开 DMG 后拖入 Applications，Windows 双击 EXE 安装。安装包内置 Node.js 和 Playwright，无需执行下方源码命令。Mac 未公证，Windows 未签名，系统可能提示无法验证开发者。
 

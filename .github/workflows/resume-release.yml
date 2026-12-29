@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = 162a1cf61b69ac7d24e45a44e5d9113e2a26a299
-          repo=repos/zyshopify/independent-chrome
+          repo=repos/ZY-OpenSource/independent-chrome
           release=$(gh api "$repo/releases" --jq '.[] | select(.tag_name=="v1.0.0") | .id')
           if [ -n "$release" ] && [ "$(gh api "$repo/releases/$release" --jq '.draft')" != true ]; then exit 0; fi
           mac=IndependentChrome-Mac-arm64.dmg
@@ -44,4 +44,4 @@ jobs:
           test "$(gh api "$repo/releases/$release/assets" --jq '[.[] | select(.state=="uploaded")] | length')" = 3
           gh release edit v1.0.0 --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file RELEASE.md --draft=false --latest
           test "$(gh api "$repo/releases/$release" --jq '.draft')" = false
-          curl -fsSL --retry 3 --retry-all-errors "https://github.com/zyshopify/independent-chrome/releases/download/v1.0.0/SHA256.txt" | cmp - SHA256.txt
+          curl -fsSL --retry 3 --retry-all-errors "https://github.com/ZY-OpenSource/independent-chrome/releases/download/v1.0.0/SHA256.txt" | cmp - SHA256.txt
