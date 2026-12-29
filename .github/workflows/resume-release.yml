@@ -1,0 +1,64 @@
+name: Resume v1.0.0 from verified Windows build
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/resume-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v1.0.0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and verify the tagged Apple Silicon app
+        run: |
+          test "$(git rev-parse HEAD)" = 162a1cf61b69ac7d24e45a44e5d9113e2a26a299
+          test "$(uname -m)" = arm64
+          npm ci --ignore-scripts
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o Node-LICENSE.txt
+          grep -q 'Node.js' Node-LICENSE.txt
+          NODE_LICENSE="$PWD/Node-LICENSE.txt" npm run build
+          app="$PWD/dist/Independent Chrome.app/Contents"
+          TEST_BROWSER_MODULE="$app/Resources/browser.cjs" "$app/MacOS/node" --test test.cjs
+          sh package-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-mac
+          path: release/*.dmg
+          if-no-files-found: error
+  publish:
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v1.0.0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-mac
+          path: release
+      - name: Verify Windows artifact and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then exit 0; fi
+          test "$(git rev-parse HEAD)" = 162a1cf61b69ac7d24e45a44e5d9113e2a26a299
+          gh api repos/zyshopify/independent-chrome/actions/artifacts/18120604638/zip > windows.zip
+          echo 'd3166a9612b9b2bd56d8d042070c713dda3f8d273c51ac02c8bc5bfcae45d8be  windows.zip' | sha256sum -c -
+          unzip windows.zip IndependentChrome-Windows-x64-Setup.exe -d release
+          cd release
+          sha256sum IndependentChrome-Mac-arm64.dmg IndependentChrome-Windows-x64-Setup.exe > SHA256.txt
+          gh release create v1.0.0 --verify-tag --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file ../RELEASE.md *.dmg *.exe SHA256.txt
