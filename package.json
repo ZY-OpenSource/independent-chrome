@@ -1,0 +1,19 @@
+{
+  "name": "independent-chrome",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open an isolated, temporary Chrome session on every launch.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node browser.cjs",
+    "test": "node --test test.cjs",
+    "build": "sh build.sh",
+    "setup:browser": "playwright-core install chromium --no-shell"
+  },
+  "dependencies": {
+    "playwright-core": "1.61.1"
+  },
+  "license": "MIT"
+}
