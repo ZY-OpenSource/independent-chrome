@@ -1,0 +1,80 @@
+name: Package desktop installers
+on:
+  push:
+    tags: ['v1.0.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Include the matching Node license
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o Node-LICENSE.txt
+          grep -q 'Node.js' Node-LICENSE.txt
+      - name: Build and test Apple Silicon DMG
+        if: runner.os == 'macOS'
+        run: |
+          test "$(uname -m)" = arm64
+          NODE_LICENSE="$PWD/Node-LICENSE.txt" npm run build
+          app="$PWD/dist/Independent Chrome.app/Contents"
+          TEST_BROWSER_MODULE="$app/Resources/browser.cjs" "$app/MacOS/node" --test test.cjs
+          sh package-mac.sh
+      - name: Build and test Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\build.cmd
+          if ($LASTEXITCODE) { throw 'Windows build failed' }
+          Copy-Item Node-LICENSE.txt dist/windows/
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          & $compiler installer.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          $setup = Start-Process -FilePath ./release/IndependentChrome-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Install failed' }
+          $dir = "$env:LOCALAPPDATA\Programs\Independent Chrome"
+          if (!(Test-Path "$dir\Independent Chrome.exe")) { throw 'Missing launcher' }
+          $env:TEST_BROWSER_MODULE = "$dir\browser.cjs"
+          & "$dir\node.exe" --test test.cjs
+          if ($LASTEXITCODE) { throw 'Browser check failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          path: release/*
+          if-no-files-found: error
+  publish:
+    needs: package
+    if: github.ref == 'refs/tags/v1.0.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum IndependentChrome-Mac-arm64.dmg IndependentChrome-Windows-x64-Setup.exe > SHA256.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file ../RELEASE.md *.dmg *.exe SHA256.txt

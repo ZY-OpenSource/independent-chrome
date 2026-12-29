@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
-const { launch } = require('./browser.cjs');
+const { launch } = require(process.env.TEST_BROWSER_MODULE || './browser.cjs');
 
 test('one window per launch, isolated cookies and independent shutdown', { timeout: 45000 }, async t => {
   const a = await launch();

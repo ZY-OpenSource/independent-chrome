@@ -8,9 +8,9 @@ internal static class Launcher {
     private static void Main() {
         try {
             string dir = AppDomain.CurrentDomain.BaseDirectory;
-            string node = File.ReadAllText(Path.Combine(dir, "node-path")).Trim();
+            string node = Path.Combine(dir, "node.exe");
             if (!Path.IsPathRooted(node) || !File.Exists(node))
-                throw new FileNotFoundException("Rebuild the launcher after installing Node.js.");
+                throw new FileNotFoundException("Please reinstall Independent Chrome.");
             var info = new ProcessStartInfo(node, "browser.cjs") {
                 WorkingDirectory = dir,
                 UseShellExecute = false,
@@ -19,7 +19,7 @@ internal static class Launcher {
             using (var child = Process.Start(info)) {
                 child.WaitForExit();
                 if (child.ExitCode != 0)
-                    throw new Exception("Run npm start in the source directory to check Node.js and Chrome.");
+                    throw new Exception("请确认已安装 Google Chrome。Please install Google Chrome or check your browser installation.");
             }
         } catch (Exception error) {
             MessageBox.Show(error.Message, "Independent Chrome", MessageBoxButtons.OK, MessageBoxIcon.Error);

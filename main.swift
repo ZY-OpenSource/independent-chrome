@@ -17,7 +17,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
         if failed {
             let alert = NSAlert()
             alert.messageText = "Could not start Independent Chrome"
-            alert.informativeText = "Run npm start in the source directory for details. Check Node.js and Chrome, then rebuild with npm run build."
+            alert.informativeText = "请确认已安装 Google Chrome。Please install Google Chrome or check your browser installation."
             alert.runModal()
         }
         if sessions == 0 { NSApp.terminate(nil) }
@@ -27,9 +27,9 @@ final class Launcher: NSObject, NSApplicationDelegate {
         sessions += 1
         do {
             let resources = Bundle.main.resourceURL!
-            let node = try String(contentsOf: resources.appendingPathComponent("node-path"), encoding: .utf8)
+            let node = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/node")
             let child = Process()
-            child.executableURL = URL(fileURLWithPath: node)
+            child.executableURL = node
             child.arguments = [resources.appendingPathComponent("browser.cjs").path]
             child.terminationHandler = { process in
                 DispatchQueue.main.async { self.finished(failed: process.terminationStatus != 0) }
