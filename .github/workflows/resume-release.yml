@@ -1,64 +1,47 @@
-name: Resume v1.0.0 from verified Windows build
+name: Publish verified v1.0.0 installers
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/resume-release.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  mac:
-    runs-on: macos-26
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: refs/tags/v1.0.0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Build and verify the tagged Apple Silicon app
-        run: |
-          test "$(git rev-parse HEAD)" = 162a1cf61b69ac7d24e45a44e5d9113e2a26a299
-          test "$(uname -m)" = arm64
-          npm ci --ignore-scripts
-          curl -fsSL --retry 3 "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -o Node-LICENSE.txt
-          grep -q 'Node.js' Node-LICENSE.txt
-          NODE_LICENSE="$PWD/Node-LICENSE.txt" npm run build
-          app="$PWD/dist/Independent Chrome.app/Contents"
-          TEST_BROWSER_MODULE="$app/Resources/browser.cjs" "$app/MacOS/node" --test test.cjs
-          sh package-mac.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installer-mac
-          path: release/*.dmg
-          if-no-files-found: error
   publish:
-    needs: mac
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
           ref: refs/tags/v1.0.0
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: installer-mac
-          path: release
-      - name: Verify Windows artifact and publish once
+      - name: Verify the DMG and Windows archive before publishing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then exit 0; fi
+          set -euo pipefail
           test "$(git rev-parse HEAD)" = 162a1cf61b69ac7d24e45a44e5d9113e2a26a299
-          gh api repos/zyshopify/independent-chrome/actions/artifacts/18120604638/zip > windows.zip
+          repo=repos/zyshopify/independent-chrome
+          release=$(gh api "$repo/releases" --jq '.[] | select(.tag_name=="v1.0.0") | .id')
+          if [ -n "$release" ] && [ "$(gh api "$repo/releases/$release" --jq '.draft')" != true ]; then exit 0; fi
+          mac=IndependentChrome-Mac-arm64.dmg
+          win=IndependentChrome-Windows-x64-Setup.exe
+          gh api "$repo/actions/artifacts/18123001366/zip" > mac.zip
+          echo 'fbcc47ad301369edeec212fdb9e1c90ef1e17b3cce055326e34df953635f3b7d  mac.zip' | sha256sum -c -
+          unzip mac.zip "$mac"
+          gh api "$repo/actions/artifacts/18120604638/zip" > windows.zip
           echo 'd3166a9612b9b2bd56d8d042070c713dda3f8d273c51ac02c8bc5bfcae45d8be  windows.zip' | sha256sum -c -
-          unzip windows.zip IndependentChrome-Windows-x64-Setup.exe -d release
-          cd release
-          sha256sum IndependentChrome-Mac-arm64.dmg IndependentChrome-Windows-x64-Setup.exe > SHA256.txt
-          gh release create v1.0.0 --verify-tag --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file ../RELEASE.md *.dmg *.exe SHA256.txt
+          unzip windows.zip "$win"
+          sha256sum "$mac" "$win" > SHA256.txt
+          if [ -z "$release" ]; then
+            gh release create v1.0.0 --verify-tag --draft --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file RELEASE.md
+            release=$(gh api "$repo/releases" --jq '.[] | select(.tag_name=="v1.0.0" and .draft) | .id')
+          fi
+          test -n "$release"
+          for file in "$mac" "$win" SHA256.txt; do
+            gh release upload v1.0.0 "$file" --clobber
+          done
+          test "$(gh api "$repo/releases/$release/assets" --jq '[.[] | select(.state=="uploaded")] | length')" = 3
+          gh release edit v1.0.0 --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file RELEASE.md --draft=false --latest
+          test "$(gh api "$repo/releases/$release" --jq '.draft')" = false
+          curl -fsSL --retry 3 --retry-all-errors "https://github.com/zyshopify/independent-chrome/releases/download/v1.0.0/SHA256.txt" | cmp - SHA256.txt
