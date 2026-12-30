@@ -1,7 +1,7 @@
 [Setup]
 AppId=io.github.zyshopify.independent-chrome
 AppName=Independent Chrome
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=Independent Chrome contributors
 AppPublisherURL=https://github.com/ZY-OpenSource/independent-chrome
 DefaultDirName={localappdata}\Programs\Independent Chrome

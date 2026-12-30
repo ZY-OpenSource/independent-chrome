@@ -4,9 +4,9 @@ Open a fresh Chrome session with every launch on macOS or Windows. Tabs in one s
 
 每次启动打开一个使用临时用户目录的 Chrome 窗口。适合同时测试不同账号的登录状态。一个会话内的标签页共享数据，点击窗口关闭按钮即可关闭该窗口。关闭会话的最后一个标签页后，Playwright 会清理临时目录。
 
-独立窗口默认关闭 Chrome 自动翻译提示，正常使用的 Chrome 设置保持不变。Windows v1.0.0 用户可直接运行新安装包升级。
+独立窗口默认关闭 Chrome 自动翻译提示，正常使用的 Chrome 设置保持不变。Windows v1.0.0 和 v1.0.1 用户可直接运行新安装包升级。
 
-Independent windows suppress Chrome translation prompts without changing your regular Chrome settings. On Windows, run Setup over v1.0.0 to upgrade.
+Independent windows suppress Chrome translation prompts without changing your regular Chrome settings. On Windows, run Setup over v1.0.0 or v1.0.1 to upgrade.
 
 ## 直接下载 / Download
 
@@ -18,7 +18,7 @@ Install Google Chrome first. Drag the Mac app to Applications or run Windows Set
 
 ## Windows 旧版升级 / Upgrading on Windows
 
-**不用先卸载旧版或 Google Chrome。** 旧分享版 2.0 和 GitHub 版 v1.0.1 分开编号。新版 Setup 会创建新入口，旧便携程序和任务栏图标可能仍然保留。
+**不用先卸载旧版或 Google Chrome。** 旧分享版 2.0 和 GitHub 版 v1.0.2 分开编号。新版 Setup 会创建新入口，旧便携程序和任务栏图标可能仍然保留。
 
 1. 保存工作，关闭所有「独立 Chrome」窗口。若任务栏固定了旧启动器，右键取消固定，保留普通 Chrome 图标。
 2. 用原来的 Windows 账户运行 [IndependentChrome-Windows-x64-Setup.exe](https://github.com/ZY-OpenSource/independent-chrome/releases/latest/download/IndependentChrome-Windows-x64-Setup.exe)，按默认路径安装。
@@ -29,9 +29,9 @@ Install Google Chrome first. Drag the Mac app to Applications or run Windows Set
 | --- | --- |
 | 直接双击便携版 `IndependentChrome-Windows-x64.exe` | 可将原来保存的这个 EXE 和仍指向它的旧快捷方式移到回收站。 |
 | 以前运行过 `install.cmd` | 按 Win + R，输入 `%LOCALAPPDATA%\IndependentChrome`。只清理旧的 `IndependentChrome.exe` 和仍指向它的快捷方式，保留整个目录及其他文件。 |
-| 已用本页的 v1.0.1 Setup 安装 | 已是同一版本，无需重复安装或清理。 |
+| 已用本页的 v1.0.2 Setup 安装 | 已是同一版本，无需重复安装或清理。 |
 
-**English:** The portable 2.0 and GitHub v1.0.1 releases use separate numbering. Keep Google Chrome installed. Save your work, close all Independent Chrome windows and unpin the old launcher. Run Setup under the same Windows account. Open the new desktop shortcut twice, close one window and check that the other still works. Pin the new launcher if desired. Only then recycle the old portable EXE or the legacy `%LOCALAPPDATA%\IndependentChrome\IndependentChrome.exe` and shortcuts that still point to it. Keep the folder and other files. Skip these steps if you already installed v1.0.1 with Setup.
+**English:** The portable 2.0 and GitHub v1.0.2 releases use separate numbering. Keep Google Chrome installed. Save your work, close all Independent Chrome windows and unpin the old launcher. Run Setup under the same Windows account. Open the new desktop shortcut twice, close one window and check that the other still works. Pin the new launcher if desired. Only then recycle the old portable EXE or the legacy `%LOCALAPPDATA%\IndependentChrome\IndependentChrome.exe` and shortcuts that still point to it. Keep the folder and other files. Skip these steps if you already installed v1.0.2 with Setup.
 
 ## 从源码运行 / Run from source
 

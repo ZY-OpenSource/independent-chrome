@@ -17,6 +17,10 @@ test('one window per launch, isolated cookies and independent shutdown', { timeo
   const disabled = [...command.matchAll(/--disable-features=([^\s"]+)/g)].at(-1)[1].split(',');
   assert.ok(disabled.includes('Translate'));
   if (process.platform === 'darwin') assert.ok(disabled.includes('MacAppCodeSignClone'));
+  await first.goto('chrome://settings/languages');
+  const translate = first.locator('#offerTranslateOtherLanguages');
+  await translate.waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal(await translate.evaluate(toggle => toggle.checked), false);
   const url = 'https://example.invalid/';
   await a.addCookies([{ name: 'session', value: 'first', url }]);
   const tab = await a.newPage();
