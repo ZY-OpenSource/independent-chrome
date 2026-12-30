@@ -13,6 +13,9 @@ test('one window per launch, isolated cookies and independent shutdown', { timeo
   assert.equal(b.pages().length, 1);
   const first = a.pages()[0];
   await first.goto('chrome://version/');
+  const profile = await first.locator('#profile_path').innerText();
+  const root = require('node:path').dirname(profile);
+  assert.match(require('node:path').basename(root), /^independent-chrome-/);
   const command = await first.locator('#command_line').innerText();
   const disabled = [...command.matchAll(/--disable-features=([^\s"]+)/g)].at(-1)[1].split(',');
   assert.ok(disabled.includes('Translate'));
@@ -34,4 +37,8 @@ test('one window per launch, isolated cookies and independent shutdown', { timeo
   const done = once(b, 'close');
   await b.pages()[0].close();
   await done;
+  for (let i = 0; i < 100 && require('node:fs').existsSync(root); i++) {
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+  assert.equal(require('node:fs').existsSync(root), false);
 });

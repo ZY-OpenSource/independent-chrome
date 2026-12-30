@@ -19,7 +19,8 @@ async function launchTemporary(options) {
     mkdirSync(profile, { mode: 0o700 });
     writeFileSync(join(profile, 'Preferences'), JSON.stringify({ translate: { enabled: false } }), { mode: 0o600 });
     const context = await chromium.launchPersistentContext(dir, options);
-    context.once('close', cleanup);
+    // Allow the browser process to finish writing its final preferences.
+    context.once('close', () => setTimeout(cleanup, 1200));
     return context;
   } catch (err) {
     cleanup();
