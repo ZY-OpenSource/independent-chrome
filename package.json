@@ -1,6 +1,6 @@
 {
   "name": "independent-chrome",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Open an isolated, temporary Chrome session on every launch.",
   "engines": {

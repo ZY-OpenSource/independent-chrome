@@ -11,6 +11,12 @@ test('one window per launch, isolated cookies and independent shutdown', { timeo
   t.after(() => b.close());
   assert.equal(a.pages().length, 1);
   assert.equal(b.pages().length, 1);
+  const first = a.pages()[0];
+  await first.goto('chrome://version/');
+  const command = await first.locator('#command_line').innerText();
+  const disabled = [...command.matchAll(/--disable-features=([^\s"]+)/g)].at(-1)[1].split(',');
+  assert.ok(disabled.includes('Translate'));
+  if (process.platform === 'darwin') assert.ok(disabled.includes('MacAppCodeSignClone'));
   const url = 'https://example.invalid/';
   await a.addCookies([{ name: 'session', value: 'first', url }]);
   const tab = await a.newPage();

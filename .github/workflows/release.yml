@@ -1,7 +1,7 @@
 name: Package desktop installers
 on:
   push:
-    tags: ['v1.0.0']
+    tags: ['v1.0.1']
   workflow_dispatch:
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: package
-    if: github.ref == 'refs/tags/v1.0.0'
+    if: github.ref == 'refs/tags/v1.0.1'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,4 +77,4 @@ jobs:
         run: |
           cd release
           sha256sum IndependentChrome-Mac-arm64.dmg IndependentChrome-Windows-x64-Setup.exe > SHA256.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Independent Chrome v1.0.0 · 独立 Chrome" --notes-file ../RELEASE.md *.dmg *.exe SHA256.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Independent Chrome v1.0.1 · 独立 Chrome" --notes-file ../RELEASE.md *.dmg *.exe SHA256.txt

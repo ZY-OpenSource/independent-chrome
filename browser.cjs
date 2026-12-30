@@ -11,7 +11,9 @@ async function launch() {
     chromiumSandbox: true,
     viewport: null,
     ignoreDefaultArgs: ['--disable-popup-blocking', '--disable-extensions'],
-    args: process.platform === 'darwin' ? ['--disable-features=MacAppCodeSignClone'] : []
+    args: [process.platform === 'darwin'
+      ? '--disable-features=Translate,MacAppCodeSignClone'
+      : '--disable-features=Translate']
   });
 
   function watch(page) {
